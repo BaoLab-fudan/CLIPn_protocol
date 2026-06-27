@@ -1,9 +1,13 @@
-import umap
 import os
+import zipfile
+import urllib.request
+from pathlib import Path
+import umap
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
+import plotly.express as px
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import f1_score
 from sklearn.neighbors import NearestNeighbors
@@ -1206,6 +1210,57 @@ def umap_embedding(
 
     return embed, plot_pd
 
+def umap_embedding_by_category(Z_dict, y_dict, reverse_map, batch_size=10, random_state=42):
+    Z_arr, y_arr, dataset_id = dict_to_array(Z_dict, y_dict)
+
+    reducer = umap.UMAP(random_state=random_state)
+    embed = reducer.fit_transform(Z_arr)
+
+    plot_pd = pd.DataFrame({
+        "x": embed[:, 0],
+        "y": embed[:, 1],
+        "label": y_arr.astype(int),
+        "dataset": dataset_id.astype(int)
+    })
+
+    plot_pd["label_name"] = plot_pd["label"].map(reverse_map)
+    plot_pd["dataset"] = plot_pd["dataset"].astype(str)
+
+    labels_sorted = sorted(plot_pd["label"].dropna().unique())
+
+    for start in range(0, len(labels_sorted), batch_size):
+        batch_labels = labels_sorted[start:start + batch_size]
+        plot_sub = plot_pd[plot_pd["label"].isin(batch_labels)].copy()
+
+        fig = px.scatter(
+            plot_sub,
+            x="x",
+            y="y",
+            color="label_name",
+            symbol="dataset",
+            height=600,
+            width=800,
+            title=f"UMAP colored by category: labels {start}-{start + len(batch_labels) - 1}"
+        )
+        fig.show()
+
+    plt.figure(figsize=(8, 8))
+    sns.scatterplot(
+        data=plot_pd,
+        x="x",
+        y="y",
+        hue="label_name",
+        palette="tab20",
+        s=3,
+        linewidth=0,
+        alpha=0.8
+    )
+    plt.title("UMAP colored by compound category")
+    plt.legend(bbox_to_anchor=(1.05, 1), loc="upper left", markerscale=3)
+    plt.tight_layout()
+    plt.show()
+
+    return plot_pd
 
 def plot_query_projection_umap(
     z_clipn,
@@ -1285,7 +1340,7 @@ def plot_query_projection_umap(
     return umap_model, plot_pd, z_ref, label_ref
 
 
-def prepare_scenario2_references(
+def prepare_references(
     public_meta_paths,
     public_feature_paths,
     inhouse_meta_paths,
@@ -1319,6 +1374,37 @@ def prepare_scenario2_references(
 
     return meta_paths, feature_paths, dataset_ids, overlap_categories
 
+def load_datasets(dest_dir="../data"):
+    dest_path = Path(dest_dir)
+
+    if not dest_path.exists():
+        dest_path.mkdir(parents=True, exist_ok=True)
+
+        zenodo_url = "https://zenodo.org/records/13773117/files/CLIPn_zenodo.zip?download=1"
+        zip_file_path = dest_path / "CLIPn_zenodo.zip"
+
+        urllib.request.urlretrieve(zenodo_url, zip_file_path)
+        
+        with zipfile.ZipFile(zip_file_path, 'r') as zip_ref:
+            zip_ref.extractall(dest_path)
+            
+        os.remove(zip_file_path)
+
+    public_dataset_ids = list(range(10))
+    inhouse_dataset_ids = [10, 11, 12]
+    
+    public_meta_paths = {ds: str(dest_path / "CLIPn_zenodo" / "raw_profiles" / "HCS13" / f'{ds}_meta_final.csv') for ds in public_dataset_ids}
+    public_feature_paths = {ds: str(dest_path / "CLIPn_zenodo" / "raw_profiles" / "HCS13" / f'{ds}_feature_final.csv') for ds in public_dataset_ids}
+    
+    inhouse_meta_paths = {ds: str(dest_path / "CLIPn_zenodo" / "raw_profiles" / "HCS13" / f'{ds}_meta_final.csv') for ds in inhouse_dataset_ids}
+    inhouse_feature_paths = {ds: str(dest_path / "CLIPn_zenodo" / "raw_profiles" / "HCS13" / f'{ds}_feature_final.csv') for ds in inhouse_dataset_ids}
+
+    return prepare_references(
+        public_meta_paths,
+        public_feature_paths,
+        inhouse_meta_paths,
+        inhouse_feature_paths,
+    )
 
 def prep_query(info, data, hit_col="isHit"):
     n = min(len(info), len(data))
