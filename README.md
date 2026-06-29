@@ -1,6 +1,6 @@
-# Protocol for CLIP*$^n$*
+# Protocol for CLIP<sup>n</sup>
 
-This repository provides a protocol for applying CLIP*$^n$* to high-content screening (HCS) datasets, including data preparation, scenario selection, model training, latent-space projection, and downstream evaluation.
+This repository provides a protocol for applying CLIP<sup>n</sup> to high-content screening (HCS) datasets, including data preparation, scenario selection, model training, latent-space projection, and downstream evaluation.
 
 It is designed to help users choose among three practical usage scenarios based on dataset scale, overlap with reference data, and computational resources.
 
@@ -9,8 +9,8 @@ It is designed to help users choose among three practical usage scenarios based 
 ```mermaid
 flowchart LR
     A["Prepare input datasets"] --> B["Choose application scenario"]
-    B --> C["Run the corresponding notebook"]
-    C --> D["Generate embeddings / predictions / plots"]
+    B --> C["Run the matched notebook"]
+    C --> D["Generate results"]
 ```
 
 ## Applications of the Method
@@ -80,7 +80,7 @@ flowchart LR
 
 **Expected outputs**
 
-- a trained CLIP*$^n$* model
+- a trained CLIP<sup>n</sup> model
 - latent embeddings for each in-house dataset
 - downstream visualizations such as UMAP plots
 - evaluation results such as TVD, F1, or KNN-based predictions
@@ -101,7 +101,7 @@ flowchart LR
 
 **Expected outputs**
 
-- a retrained CLIP*$^n$* model built from both in-house and public datasets
+- a retrained CLIP<sup>n</sup> model built from both in-house and public datasets
 - latent embeddings for all included datasets
 - an updated integrated reference space
 - saved model weights and embeddings for future reuse
@@ -123,7 +123,7 @@ flowchart LR
 
 **Expected outputs**
 
-- latent embeddings for the new query dataset projected into the pretrained CLIP*$^n$* reference space
+- latent embeddings for the new query dataset projected into the pretrained CLIP<sup>n</sup> reference space
 - direct projection results when feature dimensions are matched
 - `CLIPn_extend`-based projection results when feature dimensions are mismatched
 - query-to-reference comparison and annotation outputs
