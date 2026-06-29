@@ -1,6 +1,6 @@
-# Protocol for $CLIP^n$
+# Protocol for CLIP*$^n$*
 
-This repository provides a protocol for applying $CLIP^n$ to high-content screening (HCS) datasets, including data preparation, scenario selection, model training, latent-space projection, and downstream evaluation.
+This repository provides a protocol for applying CLIP*$^n$* to high-content screening (HCS) datasets, including data preparation, scenario selection, model training, latent-space projection, and downstream evaluation.
 
 It is designed to help users choose among three practical usage scenarios based on dataset scale, overlap with reference data, and computational resources.
 
@@ -15,13 +15,11 @@ flowchart LR
 
 ## Applications of the Method
 
-![image-20260629114813778](assets/image-20260629114813778.png)
-
 | Scenario | Best suited for | Key decision point | Recommended script |
 |---|---|---|---|
-| **Scenario 1**<br>In-house multi-dataset integration | Users with large-scale in-house HCS datasets | No public reference data are required; $CLIP^n$ is trained entirely on in-house datasets | `scripts/scenario1.ipynb` |
+| **Scenario 1**<br>In-house multi-dataset integration | Users with large-scale in-house HCS datasets | No public reference data are required; CLIP*$^n$* is trained entirely on in-house datasets | `scripts/scenario1.ipynb` |
 | **Scenario 2**<br>Retraining with public reference data | Users with limited in-house data who want to improve training using public datasets | At least **5 overlapping compound categories** with public datasets are recommended; GPU resources should be available | `scripts/scenario2.ipynb` |
-| **Scenario 3**<br>Incremental integration without full retraining | Users who want to map a new dataset into an existing $CLIP^n$ reference space | Sufficient category overlap with the reference datasets is needed; suitable when only CPU resources are available | `scripts/scenario3.ipynb` |
+| **Scenario 3**<br>Incremental integration without full retraining | Users who want to map a new dataset into an existing CLIP*$^n$* reference space | Sufficient category overlap with the reference datasets is needed; suitable when only CPU resources are available | `scripts/scenario3.ipynb` |
 
 ## Before You Start
 
@@ -69,13 +67,12 @@ The metadata table is also recommended to include:
 
 ### Scenario 1. In-house multi-dataset integration
 
-**Recommended script**  
 `scripts/scenario1.ipynb`
 
 ```mermaid
 flowchart LR
     A["Load multiple in-house datasets"] --> B["Organize features and labels into dictionary format"]
-    B --> C["Train $CLIP^n$ from scratch"]
+    B --> C["Train CLIPn from scratch"]
     C --> D["Generate latent embeddings"]
     D --> E["Visualize and evaluate the integrated latent space"]
     E --> F["Save model and embeddings"]
@@ -83,7 +80,7 @@ flowchart LR
 
 **Expected outputs**
 
-- a trained $CLIP^n$ model
+- a trained CLIP*$^n$* model
 - latent embeddings for each in-house dataset
 - downstream visualizations such as UMAP plots
 - evaluation results such as TVD, F1, or KNN-based predictions
@@ -91,33 +88,31 @@ flowchart LR
 
 ### Scenario 2. Retraining with public reference data
 
-**Recommended script**  
 `scripts/scenario2.ipynb`
 
 ```mermaid
 flowchart LR
     A["In-house data"] --> C["Label harmonization"]
     B["Public reference data"] --> C
-    C --> D["Merged $CLIP^n$ training set"]
-    D --> E["$CLIP^n$ retraining"]
+    C --> D["Check ovcerlapping categories"]
+    D --> E["CLIPn retraining"]
     E --> F["Performance evaluation"]
 ```
 
 **Expected outputs**
 
-- a retrained $CLIP^n$ model built from both in-house and public datasets
+- a retrained CLIP*$^n$* model built from both in-house and public datasets
 - latent embeddings for all included datasets
 - an updated integrated reference space
 - saved model weights and embeddings for future reuse
 
 ### Scenario 3. Incremental integration without full retraining
 
-**Recommended script**  
 `scripts/scenario3.ipynb`
 
 ```mermaid
 flowchart LR
-    A["Load pretrained $CLIP^n$ model"] --> B["Load new query dataset"]
+    A["Load pretrained CLIPn model"] --> B["Load new query dataset"]
     B --> C["Check feature dimension compatibility"]
     C -->|Matched| D["Directly project query data"]
     C -->|Mismatched| E["Use CLIPn_extend"]
@@ -128,7 +123,7 @@ flowchart LR
 
 **Expected outputs**
 
-- latent embeddings for the new query dataset projected into the pretrained $CLIP^n$ reference space
+- latent embeddings for the new query dataset projected into the pretrained CLIP*$^n$* reference space
 - direct projection results when feature dimensions are matched
 - `CLIPn_extend`-based projection results when feature dimensions are mismatched
 - query-to-reference comparison and annotation outputs
