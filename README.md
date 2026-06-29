@@ -17,9 +17,9 @@ flowchart LR
 
 | Scenario | Best suited for | Key decision point | Recommended script |
 |---|---|---|---|
-| **Scenario 1**<br>In-house multi-dataset integration | Users with large-scale in-house HCS datasets | No public reference data are required; CLIP*$^n$* is trained entirely on in-house datasets | `scripts/scenario1.ipynb` |
+| **Scenario 1**<br>In-house multi-dataset integration | Users with large-scale in-house HCS datasets | No public reference data are required; CLIP<sup>n</sup> is trained entirely on in-house datasets | `scripts/scenario1.ipynb` |
 | **Scenario 2**<br>Retraining with public reference data | Users with limited in-house data who want to improve training using public datasets | At least **5 overlapping compound categories** with public datasets are recommended; GPU resources should be available | `scripts/scenario2.ipynb` |
-| **Scenario 3**<br>Incremental integration without full retraining | Users who want to map a new dataset into an existing CLIP*$^n$* reference space | Sufficient category overlap with the reference datasets is needed; suitable when only CPU resources are available | `scripts/scenario3.ipynb` |
+| **Scenario 3**<br>Incremental integration without full retraining | Users who want to map a new dataset into an existing CLIP<sup>n</sup>reference space | Sufficient category overlap with the reference datasets is needed; suitable when only CPU resources are available | `scripts/scenario3.ipynb` |
 
 ## Before You Start
 
