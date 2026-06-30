@@ -94,7 +94,7 @@ flowchart LR
 flowchart LR
     A["In-house data"] --> C["Label harmonization"]
     B["Public reference data"] --> C
-    C --> D["Check ovcerlapping categories"]
+    C --> D["Check overlapping categories"]
     D --> E["CLIPn retraining"]
     E --> F["Performance evaluation"]
 ```
@@ -132,12 +132,14 @@ flowchart LR
 ## Repository Structure
 
 ```text
-code/
-|- clipn/          # Core CLIPn model implementation
-|- clipn_extend/   # Extension model for new query datasets
-|- functions/      # Utilities for evaluation, plotting, KNN prediction, and latent-space analysis
-|- results/        # Saved model weights, embeddings, and downstream analysis outputs
-|- scripts/        # Jupyter notebooks for experiments, result generation
+CLIPn_protocol/
+|- clipn/              # Core CLIPn model implementation
+|- clipn_extend/       # Extension model for new query datasets
+|- functions/          # Utilities for evaluation, plotting, KNN prediction, and latent-space analysis
+|- results/            # Saved model weights, embeddings, and downstream analysis outputs
+|- scripts/            # Jupyter notebooks for the three scenarios
+|- query_datasets/     # Query compound datasets (see query_datasets/README.md for download instructions)
+|- data/               # Reference datasets (auto-downloaded via helper.load_datasets())
 ```
 
 ## Main Code Modules
@@ -149,8 +151,10 @@ code/
 | `functions/helper.py` | Utilities for evaluation, UMAP visualization, and query projection analysis |
 | `functions/lib.py` | Utilities for KNN prediction, confidence estimation, and prediction comparison |
 
-## Visual Project Page
-
 ## Citation
 
-If you use this repository, please cite the associated manuscript and supplementary materials included here.
+If you use this repository, please cite:
+
+> Ye, S., Xu, X., Bao, F., Altschuler, S. J. & Wu, L. F. A protocol for cross-platform integration of high-content screening profiles to predict small-molecule function. *Nature Protocols* (2025).
+
+> Bao, F. et al. Transitive prediction of small-molecule function through alignment of high-content screening resources. *Nat. Biotechnol.* **44**, 862–872 (2026). https://doi.org/10.1038/s41587-025-02729-2

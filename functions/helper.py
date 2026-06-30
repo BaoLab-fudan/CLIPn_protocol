@@ -1524,7 +1524,7 @@ def plot_moa_projection(
 
     markers = ["x", "+", "^", "s", "D", "v"]
     for i, (qid, z_q) in enumerate(z_query_dict.items()):
-        print(f"正在将查询集 [{qid}] 投影至参考空间...")
+        print(f"Projecting query set [{qid}] onto the reference space...")
         embed_q = umap_.transform(z_q)
         ax.scatter(
             embed_q[:, 0], embed_q[:, 1],
@@ -1539,7 +1539,7 @@ def plot_moa_projection(
     
     if save_pdf_path:
         plt.savefig(save_pdf_path, dpi=300, transparent=True)
-        print(f"分析图表已成功保存至: {save_pdf_path}")
+        print(f"Figure saved to: {save_pdf_path}")
         
     plt.show()
 
