@@ -153,8 +153,8 @@ CLIPn_protocol/
 
 ## Citation
 
-If you use this repository, please cite:
+If you use this repository, please cite the associated manuscript (citation to be updated upon publication).
 
-> Ye, S., Xu, X., Bao, F., Altschuler, S. J. & Wu, L. F. A protocol for cross-platform integration of high-content screening profiles to predict small-molecule function. *Nature Protocols* (2025).
+## License
 
-> Bao, F. et al. Transitive prediction of small-molecule function through alignment of high-content screening resources. *Nat. Biotechnol.* **44**, 862–872 (2026). https://doi.org/10.1038/s41587-025-02729-2
+MIT License — Copyright (c) 2026 Bao Lab, Fudan University. See [LICENSE](LICENSE) for details.
