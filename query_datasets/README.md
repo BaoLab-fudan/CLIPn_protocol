@@ -1,48 +1,15 @@
-# Query Datasets
+# Query inputs
 
-This directory holds the query compound datasets used in the protocol notebooks.
+The supplied notebooks read [public files](../data/README.md) directly under `data/CLIPn_zenodo/raw_profiles/`. No files need to be renamed or copied here. This directory is available for your own data.
 
-## Expected Files
+| Source | Feature table | Metadata | Mapping |
+|---|---|---|---|
+| NCI | `Uncharacterized_compounds/NCI_cpnData.csv` | `NCI_cpnInfo.csv` in the same folder | Encoder 3, 460 features |
+| Prestwick/UTSW | `Uncharacterized_compounds/Prestwick_UTSW_cpnData.csv` | `Prestwick_UTSW_cpnInfo.csv` in the same folder | Encoder 4, 452 features |
+| RxRx3 | `RxRx3/RxRx3_feature_final.csv` | `RxRx3/RxRx3_meta_final.csv` | New extension, 128 features |
 
-Each query dataset consists of two matched files:
+The two `cpnData` tables have no header. The example filters metadata and features together on `isHit == 1`, retaining 398 NCI and 164 Prestwick/UTSW wells. The RxRx3 feature file has a header and no index column. Preserve `feature_0` through `feature_127`. Each output `source_row` is the original zero-based row number before filtering.
 
-| File | Description |
-|---|---|
-| `{name}_cpnInfo.csv` | Metadata table with at least `Compound_Name`, `Compound_Category`, and optionally `isHit` columns |
-| `{name}_cpnData.csv` | Numerical **Well × Feature** matrix aligned row-wise with the metadata |
+Scenario 1 compares raw and latent predictions for the two mapped screens. Scenario 3 demonstrates one new feature space and one compatible screen. Its extension uses 1,447 overlapping RxRx3 rows for fitting and projects all 1,494 rows. The 47 remaining rows have labels absent from the reference. Their predictions can only use reference categories. The 164 Prestwick/UTSW hit wells have no category labels and are also saved in `uncharacterized_predictions.csv`.
 
-## Datasets Used in the Notebooks
-
-### Scenario 1 (`scripts/scenario1.ipynb`)
-
-| File | Source |
-|---|---|
-| `NCI_cpnInfo.csv` | NCI compound metadata |
-| `NCI_cpnData.csv` | NCI HCS feature profiles |
-| `Prestwick_UTSW_cpnInfo.csv` | Prestwick UTSW compound metadata |
-| `Prestwick_UTSW_cpnData.csv` | Prestwick UTSW HCS feature profiles |
-
-### Scenario 3 (`scripts/scenario3.ipynb`)
-
-| File | Source |
-|---|---|
-| `RxRx3_cpnInfo.csv` | RxRx3 compound metadata |
-| `RxRx3_cpnData.csv` | RxRx3 HCS feature profiles |
-| `Prestwick_UTSW_cpnInfo.csv` | Prestwick UTSW compound metadata |
-| `Prestwick_UTSW_cpnData.csv` | Prestwick UTSW HCS feature profiles |
-
-## Obtaining the Data
-
-These query datasets are available via the Zenodo repository associated with the original CLIPn publication:
-
-> Bao, F. et al. Transitive prediction of small-molecule function through alignment of high-content screening resources. *Nat. Biotechnol.* (2025). https://doi.org/10.1038/s41587-025-02729-2
-
-Download link: https://zenodo.org/records/13773117
-
-After downloading and extracting, place the relevant `*_cpnInfo.csv` and `*_cpnData.csv` files into this directory before running the notebooks.
-
-## Using Your Own Query Data
-
-You may substitute your own datasets. Update the file paths in the notebook cells accordingly, and ensure:
-- `Compound_Category` column is present in the metadata for extension encoder training (Scenario 3)
-- Feature dimensions are documented (needed to match encoder branches)
+For custom files, align features and metadata by unique sample IDs before filtering. Pass an explicit encoder key only if feature definitions, ordering and preprocessing are compatible. Otherwise, train an extension on shared labeled anchors. Include missing labels for the uncharacterized wells in the same feature space. The extension will project those wells after fitting.

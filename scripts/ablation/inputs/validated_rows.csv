@@ -1,0 +1,141 @@
+source,source_row,ground_truth
+NCI,5,DNA inhibitor
+NCI,11,DNA inhibitor
+NCI,13,DNA inhibitor
+NCI,17,DNA inhibitor
+NCI,44,DNA inhibitor
+NCI,48,DNA inhibitor
+NCI,5379,DNA inhibitor
+NCI,5380,DNA inhibitor
+NCI,5381,DNA inhibitor
+NCI,5383,DNA inhibitor
+NCI,5384,DNA inhibitor
+NCI,5386,DNA inhibitor
+NCI,5387,DNA inhibitor
+NCI,5389,DNA inhibitor
+NCI,5390,DNA inhibitor
+NCI,5391,DNA inhibitor
+NCI,5392,DNA inhibitor
+NCI,5393,DNA inhibitor
+NCI,5396,DNA inhibitor
+NCI,5397,DNA inhibitor
+NCI,5400,DNA inhibitor
+NCI,5401,DNA inhibitor
+NCI,5403,DNA inhibitor
+NCI,5404,DNA inhibitor
+NCI,5405,DNA inhibitor
+NCI,5406,DNA inhibitor
+NCI,5407,DNA inhibitor
+NCI,5409,DNA inhibitor
+NCI,5410,DNA inhibitor
+NCI,5411,DNA inhibitor
+NCI,5413,DNA inhibitor
+NCI,5414,DNA inhibitor
+NCI,5416,DNA inhibitor
+NCI,5418,DNA inhibitor
+NCI,5420,DNA inhibitor
+NCI,5422,DNA inhibitor
+NCI,5424,DNA inhibitor
+NCI,5425,DNA inhibitor
+NCI,5426,DNA inhibitor
+NCI,5428,DNA inhibitor
+NCI,5429,DNA inhibitor
+NCI,5437,DNA inhibitor
+NCI,5439,DNA inhibitor
+NCI,5440,DNA inhibitor
+NCI,5441,DNA inhibitor
+NCI,5442,DNA inhibitor
+NCI,5454,DNA inhibitor
+NCI,5455,DNA inhibitor
+NCI,5461,DNA inhibitor
+NCI,5465,DNA inhibitor
+NCI,5473,DNA inhibitor
+NCI,5478,DNA inhibitor
+NCI,5511,tubulin polymerization inhibitor
+NCI,5517,HSP inhibitor
+NCI,5518,HSP inhibitor
+NCI,5519,HSP inhibitor
+NCI,5527,tubulin polymerization inhibitor
+NCI,5528,tubulin polymerization inhibitor
+NCI,5529,tubulin polymerization inhibitor
+NCI,5530,tubulin polymerization inhibitor
+NCI,5531,tubulin polymerization inhibitor
+NCI,5532,tubulin polymerization inhibitor
+NCI,5533,tubulin polymerization inhibitor
+NCI,5534,tubulin polymerization inhibitor
+NCI,5535,tubulin polymerization inhibitor
+NCI,5537,tubulin polymerization inhibitor
+NCI,5538,tubulin polymerization inhibitor
+NCI,5539,tubulin polymerization inhibitor
+NCI,5540,tubulin polymerization inhibitor
+NCI,5541,tubulin polymerization inhibitor
+NCI,5542,tubulin polymerization inhibitor
+NCI,5543,tubulin polymerization inhibitor
+NCI,5544,tubulin polymerization inhibitor
+NCI,5545,tubulin polymerization inhibitor
+NCI,5546,tubulin polymerization inhibitor
+NCI,5548,tubulin polymerization inhibitor
+NCI,5549,tubulin polymerization inhibitor
+NCI,5550,tubulin polymerization inhibitor
+NCI,5551,tubulin polymerization inhibitor
+NCI,5552,tubulin polymerization inhibitor
+NCI,5553,tubulin polymerization inhibitor
+NCI,5554,tubulin polymerization inhibitor
+NCI,5555,tubulin polymerization inhibitor
+NCI,5556,tubulin polymerization inhibitor
+NCI,5557,tubulin polymerization inhibitor
+NCI,5558,tubulin polymerization inhibitor
+NCI,5559,tubulin polymerization inhibitor
+NCI,5561,tubulin polymerization inhibitor
+NCI,5562,tubulin polymerization inhibitor
+NCI,5564,tubulin polymerization inhibitor
+NCI,5565,tubulin polymerization inhibitor
+NCI,5567,tubulin polymerization inhibitor
+NCI,5568,tubulin polymerization inhibitor
+NCI,5569,tubulin polymerization inhibitor
+NCI,5570,tubulin polymerization inhibitor
+NCI,5571,tubulin polymerization inhibitor
+NCI,5572,tubulin polymerization inhibitor
+NCI,5573,tubulin polymerization inhibitor
+NCI,5574,tubulin polymerization inhibitor
+NCI,5576,tubulin polymerization inhibitor
+NCI,5581,proteasome inhibitor
+NCI,5582,proteasome inhibitor
+NCI,5583,proteasome inhibitor
+NCI,5584,proteasome inhibitor
+NCI,5586,proteasome inhibitor
+NCI,5588,proteasome inhibitor
+NCI,5606,DNA inhibitor
+NCI,5614,DNA inhibitor
+NCI,5616,tubulin polymerization inhibitor
+NCI,5618,proteasome inhibitor
+NCI,5652,mTOR inhibitor
+NCI,5653,mTOR inhibitor
+NCI,5655,mTOR inhibitor
+NCI,5656,mTOR inhibitor
+NCI,5660,mTOR inhibitor
+NCI,5661,mTOR inhibitor
+NCI,5670,mTOR inhibitor
+Prestwick_UTSW,9134,DNA inhibitor
+Prestwick_UTSW,9136,DNA inhibitor
+Prestwick_UTSW,9137,DNA inhibitor
+Prestwick_UTSW,9138,DNA inhibitor
+Prestwick_UTSW,9139,DNA inhibitor
+Prestwick_UTSW,9157,tubulin polymerization inhibitor
+Prestwick_UTSW,9158,tubulin polymerization inhibitor
+Prestwick_UTSW,9160,tubulin polymerization inhibitor
+Prestwick_UTSW,9161,tubulin polymerization inhibitor
+Prestwick_UTSW,9162,tubulin polymerization inhibitor
+Prestwick_UTSW,9163,tubulin polymerization inhibitor
+Prestwick_UTSW,9164,tubulin polymerization inhibitor
+Prestwick_UTSW,9165,tubulin polymerization inhibitor
+Prestwick_UTSW,9166,tubulin polymerization inhibitor
+Prestwick_UTSW,9168,tubulin polymerization inhibitor
+Prestwick_UTSW,9169,tubulin polymerization inhibitor
+Prestwick_UTSW,9171,tubulin polymerization inhibitor
+Prestwick_UTSW,9172,tubulin polymerization inhibitor
+Prestwick_UTSW,9174,tubulin polymerization inhibitor
+Prestwick_UTSW,9175,tubulin polymerization inhibitor
+Prestwick_UTSW,9177,tubulin polymerization inhibitor
+Prestwick_UTSW,9178,tubulin polymerization inhibitor
+Prestwick_UTSW,9179,tubulin polymerization inhibitor

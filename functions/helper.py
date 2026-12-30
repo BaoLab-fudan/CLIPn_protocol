@@ -1,7 +1,6 @@
 import os
-import zipfile
-import urllib.request
 from pathlib import Path
+from .datasets import ensure_examples, load_query, match_encoder_key, prep_query
 import umap
 import matplotlib.pyplot as plt
 import numpy as np
@@ -227,7 +226,7 @@ def linear_classifier_f1(X_train: dict, y_train: dict, X_test: dict, y_test: dic
         combine_y_test = np.concatenate([combine_y_test, y_test[i]], axis=0)
 
     # Create a logistic regression classifier
-    clf = LogisticRegression(solver="liblinear", multi_class="auto")
+    clf = LogisticRegression(solver="liblinear")
 
     clf.fit(combined_X_train, combine_y_train)
     y_pred = clf.predict(combined_X_test)
@@ -258,7 +257,7 @@ def linear_classifier_f1_by_category(
         combine_y_test = np.concatenate([combine_y_test, y_test[i]], axis=0)
 
     # Create a logistic regression classifier
-    clf = LogisticRegression(solver="liblinear", multi_class="auto")
+    clf = LogisticRegression(solver="liblinear")
 
     clf.fit(combined_X_train, combine_y_train)
     y_pred = clf.predict(combined_X_test)
@@ -1193,7 +1192,7 @@ def umap_embedding(
     output_path=None,
 ):
     Z_arr, y_arr, id_arr = dict_to_array(Z, y)
-    embed = umap.UMAP(random_state=random_state).fit_transform(Z_arr)
+    embed = umap.UMAP(random_state=random_state, n_jobs=1).fit_transform(Z_arr)
 
     plot_pd = pd.DataFrame({"x": embed[:, 0], "y": embed[:, 1], "label": y_arr, "dataset": id_arr})
     plot_pd["label_name"] = plot_pd["label"].map(reverse_map)
@@ -1213,7 +1212,7 @@ def umap_embedding(
 def umap_embedding_by_category(Z_dict, y_dict, reverse_map, batch_size=10, random_state=42):
     Z_arr, y_arr, dataset_id = dict_to_array(Z_dict, y_dict)
 
-    reducer = umap.UMAP(random_state=random_state)
+    reducer = umap.UMAP(random_state=random_state, n_jobs=1)
     embed = reducer.fit_transform(Z_arr)
 
     plot_pd = pd.DataFrame({
@@ -1294,7 +1293,7 @@ def plot_query_projection_umap(
             present_labels = set(pd.Series(label_ref).map(reverse_map).dropna())
             palette = {k: v for k, v in label_map.items() if k in present_labels}
 
-    umap_model = umap.UMAP(random_state=random_state)
+    umap_model = umap.UMAP(random_state=random_state, n_jobs=1)
     umap_model.fit(z_ref)
     embed_ref = umap_model.transform(z_ref)
 
@@ -1374,57 +1373,16 @@ def prepare_references(
 
     return meta_paths, feature_paths, dataset_ids, overlap_categories
 
-def load_datasets(dest_dir="../data"):
-    dest_path = Path(dest_dir)
-
-    if not dest_path.exists():
-        dest_path.mkdir(parents=True, exist_ok=True)
-
-        zenodo_url = "https://zenodo.org/records/13773117/files/CLIPn_zenodo.zip?download=1"
-        zip_file_path = dest_path / "CLIPn_zenodo.zip"
-
-        urllib.request.urlretrieve(zenodo_url, zip_file_path)
-        
-        with zipfile.ZipFile(zip_file_path, 'r') as zip_ref:
-            zip_ref.extractall(dest_path)
-            
-        os.remove(zip_file_path)
-
-    public_dataset_ids = list(range(10))
-    inhouse_dataset_ids = [10, 11, 12]
-    
-    public_meta_paths = {ds: str(dest_path / "CLIPn_zenodo" / "raw_profiles" / "HCS13" / f'{ds}_meta_final.csv') for ds in public_dataset_ids}
-    public_feature_paths = {ds: str(dest_path / "CLIPn_zenodo" / "raw_profiles" / "HCS13" / f'{ds}_feature_final.csv') for ds in public_dataset_ids}
-    
-    inhouse_meta_paths = {ds: str(dest_path / "CLIPn_zenodo" / "raw_profiles" / "HCS13" / f'{ds}_meta_final.csv') for ds in inhouse_dataset_ids}
-    inhouse_feature_paths = {ds: str(dest_path / "CLIPn_zenodo" / "raw_profiles" / "HCS13" / f'{ds}_feature_final.csv') for ds in inhouse_dataset_ids}
-
+def load_datasets(dest_dir=None):
+    if dest_dir is None:
+        dest_dir = Path(__file__).resolve().parents[1] / "data"
+    root = ensure_examples(dest_dir) / "HCS13"
+    meta = {i: str(root / f"{i}_meta_final.csv") for i in range(13)}
+    features = {i: str(root / f"{i}_feature_final.csv") for i in range(13)}
     return prepare_references(
-        public_meta_paths,
-        public_feature_paths,
-        inhouse_meta_paths,
-        inhouse_feature_paths,
+        {i: meta[i] for i in range(10)}, {i: features[i] for i in range(10)},
+        {i: meta[i] for i in range(10, 13)}, {i: features[i] for i in range(10, 13)},
     )
-
-def prep_query(info, data, hit_col="isHit"):
-    n = min(len(info), len(data))
-    info, data = info.iloc[:n].reset_index(drop=True), data.iloc[:n].reset_index(drop=True)
-
-    if hit_col in info.columns:
-        keep = (info[hit_col] == 1).values
-        info, data = info.loc[keep].reset_index(drop=True), data.loc[keep].reset_index(drop=True)
-
-    return info, data
-
-
-def match_encoder_key(data, encoder_dims, preset=None):
-    qdim = data.shape[1]
-
-    if preset in encoder_dims and encoder_dims[preset] == qdim:
-        return preset
-
-    candidates = [k for k, d in encoder_dims.items() if d == qdim]
-    return candidates[0] if candidates else None
 
 
 def prepare_scenario2_references(
@@ -1467,7 +1425,7 @@ def plot_moa_projection(
     label_ref, 
     z_query_dict, 
     reverse_label_map, 
-    excel_color_path="./label_map.xlsx",
+    excel_color_path=None,
     save_pdf_path="../results/umap_prediction.pdf",
     random_state=2026
 ):
@@ -1486,17 +1444,19 @@ def plot_moa_projection(
     reverse_label_map : dict
         Mapping dictionary from numeric labels to text names (reverse_map).
     excel_color_path : str, optional
-        File path to the Excel file containing color mappings. Defaults to "./label_map.xlsx".
+        Optional Excel sheet with Name and Color columns. Uses tab20 by default.
     save_pdf_path : str, optional
         File path where the generated PDF report will be saved. Defaults to "../results/umap_prediction.pdf".
     random_state : int, optional
         Random seed for ensuring UMAP reproducibility. Defaults to 2026.
     """
 
-    label_color = pd.read_excel(excel_color_path, header=0, index_col=None)
-    label_map = dict(zip(label_color["Name"], label_color["Color"]))
+    label_map = {}
+    if excel_color_path is not None:
+        label_color = pd.read_excel(excel_color_path)
+        label_map = dict(zip(label_color["Name"], label_color["Color"]))
 
-    umap_ = umap.UMAP(random_state=random_state)
+    umap_ = umap.UMAP(random_state=random_state, n_jobs=1)
     embed_ref = umap_.fit_transform(z_ref)
 
     plot_pd = pd.DataFrame({
@@ -1508,7 +1468,6 @@ def plot_moa_projection(
 
     present_labels = set(plot_pd["label_name"].unique())
     if not present_labels.issubset(label_map.keys()):
-        print("Warning: Excel color map is incomplete. Falling back to 'tab20'.")
         palette_use = "tab20"
     else:
         palette_use = label_map

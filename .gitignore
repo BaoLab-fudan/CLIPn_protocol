@@ -1,0 +1,20 @@
+# Python and notebook caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Public downloads and user-supplied inputs
+/data/*
+!/data/README.md
+/query_datasets/*
+!/query_datasets/README.md
+/scripts/selected_index.csv
+/scripts/label_map.xlsx
+/scripts/knn_prediction.csv
+
+# Per-run models, row-level results and temporary fit archives
+/results/scenario*/
+/results/ablation/fits/
+/results/ablation-reproduction/
+/results/verification/

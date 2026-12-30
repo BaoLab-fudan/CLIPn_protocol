@@ -16,7 +16,8 @@ and calculate the similarity for all of them.
 In this case, we will have n similarity matrix for n datasets.
 """
 
-from .model import *
+from .model import Encoder
+from functions.datasets import check_alignment, match_encoder_key
 import numpy as np
 import torch
 import random
@@ -89,6 +90,7 @@ class CLIPn_extend(nn.Module):
         )
         return losses
 
+    @torch.no_grad()
     def predict(self, X_extend):
 
         data_on_device = torch.Tensor(X_extend).to(self.device)
@@ -113,9 +115,7 @@ class CellCLIP(nn.Module):
         self.encoder_extend = Encoder(
             self.feature_dim[self.dataset_num - 1], z_dim=self.z_dim
         ).to(self.device)
-        self.logit_scale = nn.Parameter(torch.ones([]) * np.log(1 / 0.07)).to(
-            self.device
-        )
+        self.register_buffer("logit_scale", (torch.ones(()) * np.log(1 / 0.07)).to(self.device))
 
         # self.initialize_parameters() # todo: how to efficiently optimize parameters
 
@@ -277,48 +277,29 @@ def project_query_with_extension(
     epochs=500,
     batch_size=512,
 ):
-    encoder_dims = {k: X[k].shape[1] for k in X.keys()}
-    qdim = query_data.shape[1]
+    """Use a verified encoder or fit on labeled anchors, then embed every query.
 
-    if query_key in encoder_dims and encoder_dims[query_key] == qdim:
-        matched_key = query_key
-    else:
-        candidates = [k for k, d in encoder_dims.items() if d == qdim]
-        matched_key = candidates[0] if candidates else None
-
+    Supply query_key only after checking feature definitions, order and preprocessing.
+    With no key, only overlapping labels participate in training. Missing and
+    non-overlapping labels are allowed for prediction.
+    """
+    check_alignment(query_info, query_data)
+    matched_key = match_encoder_key(query_data, {k: X[k].shape[1] for k in X}, query_key)
     if matched_key is not None:
-        return matched_key, query_info, query_data, clpn.predict({matched_key: query_data.values})[matched_key]
+        z = clpn.predict({matched_key: query_data.to_numpy()})[matched_key]
+        return matched_key, query_info, query_data, z
 
-    if label_col not in query_info.columns:
-        raise ValueError(f"`{label_col}` is required for extension encoder training.")
-
-    y_q = query_info[label_col].astype(str).map(category_map)
-    keep = y_q.notna().values
-
-    if keep.sum() == 0:
+    if label_col not in query_info:
+        raise ValueError(f"{label_col} is required for extension encoder training.")
+    labels = query_info[label_col].map(category_map)
+    anchors = labels.notna()
+    if not anchors.any():
         raise ValueError("No query categories overlap with the reference category_map.")
 
-    query_info = query_info.loc[keep].reset_index(drop=True)
-    query_data = query_data.loc[keep].reset_index(drop=True)
-    y_q = y_q.loc[keep].astype(int).values
-
-    ext_key = max(X.keys()) + 1
-    X_new = {**{k: z_clipn[k] for k in X.keys()}, ext_key: query_data.values}
-    y_new = {**{k: y[k] for k in y.keys()}, ext_key: y_q}
-
+    ext_key = max(X) + 1
+    X_new = {**z_clipn, ext_key: query_data.loc[anchors].to_numpy()}
+    y_new = {**y, ext_key: labels.loc[anchors].to_numpy(dtype=np.int64)}
     clpn_ext = CLIPn_extend(X_new, y_new, latent_dim=latent_dim, gpu=str(clpn.device))
     clpn_ext.fit(X_new, y_new, lr=lr, epochs=epochs, batch_size=batch_size)
-
-    return ext_key, query_info, query_data, clpn_ext.predict(query_data.values)
-# def soft_label_cross_entropy(self, logits, labels):
-#     """
-#     This is for the soft label
-#     :param logits: n_A x n_B matrix from output of neural network
-#     :param labels: the same soft label with the same shape of ligits
-#     :return: a cross entropy loss
-#     """
-#     p = F.log_softmax(logits, dim=1)
-#
-#     # In the case that no samples were matched [but we dont need to rebalance it, each similarity should be equally important]
-#     non_zero_in_row = labels.sum(axis=1)
-#     labels[non_zero_in_row > 0] = labels[non_zero_in_row > 0] / non_zero_in_row[non_zero_in_row > 0]
+    clpn_ext.eval()
+    return ext_key, query_info, query_data, clpn_ext.predict(query_data.to_numpy())

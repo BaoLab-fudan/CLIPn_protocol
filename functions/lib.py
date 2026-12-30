@@ -20,7 +20,8 @@ Parameters:
 
 Outputs:
 
-    combined:     matrix in data_test sample number * 2, where each row represent label predicted and confidence score.
+    combined: predicted label and fraction of k neighbors voting for it.
+    This confidence score is not a calibrated probability of correctness.
 
 
     """
@@ -82,13 +83,8 @@ def knn_predict_comparison(
         score_clipn.columns = ["label", "confidence"]
         raw_missing_reason = pd.NA
         if raw_key is None or raw_key not in X_raw or raw_key not in y_raw:
-            qdim = query_data_df.shape[1]
-            candidates = [k for k, x in X_raw.items() if x.shape[1] == qdim and k in y_raw]
-            raw_key = candidates[0] if candidates else None
-            if raw_key is None:
-                raw_missing_reason = f"No raw reference dataset has {qdim} features."
-
-        if raw_key is None or raw_key not in X_raw or raw_key not in y_raw:
+            raw_missing_reason = "No verified raw reference dataset was supplied."
+            raw_key = None
             score_raw = pd.DataFrame(
                 {
                     "raw_label": [pd.NA] * len(score_clipn),

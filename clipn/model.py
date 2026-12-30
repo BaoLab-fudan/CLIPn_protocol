@@ -37,7 +37,7 @@ class CLIPn:
         else:
             self.device = torch.device(gpu)
 
-        # Collect dimension information for all datasets.
+        # Keep the original initialization order for seed-compatible training.
         self.feature_dim = []
         for i in range(self.n_datasets):
             self.feature_dim.append(X[i].shape[1])
@@ -86,6 +86,7 @@ class CLIPn:
 
         return losses
 
+    @torch.no_grad()
     def predict(self, X: dict):
         """
         Inference the embeddings for the given data using trained model.
@@ -94,8 +95,7 @@ class CLIPn:
 
         data_on_device = dict()
         for i in X.keys():
-            #data_on_device[i] = torch.Tensor(X[i]).to(self.device)
-            data_on_device[i] = torch.Tensor(X[i])
+            data_on_device[i] = torch.as_tensor(X[i], dtype=torch.float32, device=self.device)
 
         embed = self.model.inference(data_on_device)
 
@@ -125,14 +125,12 @@ class CellCLIP(nn.Module):
         self.dataset_num = len(feature_dim)
 
         # Build encoders based on number of datasets
-        self.encoders = dict()
-
-        for i in range(self.dataset_num):
-            self.encoders[i] = Encoder(self.feature_dim[i], z_dim=self.z_dim).to(self.device)
-            #self.encoders[i] = Encoder(self.feature_dim[i], z_dim=self.z_dim)
-
-        self.logit_scale = nn.Parameter(torch.ones([]) * np.log(1 / 0.07)).to(self.device)
-        #self.logit_scale = nn.Parameter(torch.ones([]) * np.log(1 / 0.07))
+        self.encoders = nn.ModuleList(
+            Encoder(dim, z_dim=self.z_dim).to(self.device) for dim in self.feature_dim
+        )
+        # The existing optimizer updates encoders only. Store the fixed scale on
+        # both CPU and CUDA without accumulating unused gradients.
+        self.register_buffer("logit_scale", (torch.ones(()) * np.log(1 / 0.07)).to(self.device))
 
     def embedding(self, datasets: dict):
         """
